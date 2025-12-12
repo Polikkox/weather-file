@@ -1,0 +1,10 @@
+spring:
+  application:
+    name: file-service-test
+  data:
+    mongodb:
+      database: test-db
+
+weather:
+  file:
+    base-path: ${java.io.tmpdir}/weather-test
