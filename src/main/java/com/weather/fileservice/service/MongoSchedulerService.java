@@ -109,10 +109,4 @@ public class MongoSchedulerService {
     public long getDocumentCount() {
         return weatherRecordRepository.count();
     }
-
-    // Manual trigger for testing
-    public void triggerManualProcessing() {
-        logger.info("Manual processing triggered");
-        processWeatherFiles();
-    }
 }

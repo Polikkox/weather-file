@@ -5,13 +5,13 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 
 import com.weather.fileservice.api.DefaultApiDelegate;
-import com.weather.fileservice.service.MongoSchedulerService;
+import com.weather.fileservice.service.KotlinMongoSchedulerService;
 
 @Controller
 public class FileServiceController implements DefaultApiDelegate {
 
     @Autowired
-    private MongoSchedulerService mongoSchedulerService;
+    private KotlinMongoSchedulerService mongoSchedulerService;
 
     @Override
     public ResponseEntity<Integer> checkDocumentsCount() {
