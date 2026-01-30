@@ -1,0 +1,9 @@
+apiVersion: cloud.google.com/v1
+kind: BackendConfig
+metadata:
+  name: file-service-backendconfig
+spec:
+  healthCheck:
+    type: HTTP
+    requestPath: /file-service/actuator/health
+    port: 8082

@@ -1,0 +1,107 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: file-service
+  labels:
+    app: file-service
+    version: "1.0.0"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: file-service
+  template:
+    metadata:
+      labels:
+        app: file-service
+    spec:
+      securityContext:
+        fsGroup: 1000
+      containers:
+        - name: file-service
+          image: us-central1-docker.pkg.dev/weatherapp-gke/weather-service-repo/file-service:1.0.5
+          securityContext:
+            runAsGroup: 1000
+            runAsUser: 1000
+            runAsNonRoot: true
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8082
+          env:
+            - name: SPRING_PROFILES_ACTIVE
+              value: "production"
+            # Dane z ConfigMap
+            - name: MONGODB_HOST
+              valueFrom:
+                configMapKeyRef:
+                  name: file-service-config
+                  key: MONGODB_HOST
+            - name: MONGODB_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: file-service-config
+                  key: MONGODB_PORT
+            - name: MONGODB_DATABASE
+              valueFrom:
+                configMapKeyRef:
+                  name: file-service-config
+                  key: MONGODB_DATABASE
+            - name: MONGODB_AUTH_DATABASE
+              valueFrom:
+                configMapKeyRef:
+                  name: file-service-config
+                  key: MONGODB_AUTH_DATABASE
+            - name: WEATHER_FILE_BASE_PATH
+              valueFrom:
+                configMapKeyRef:
+                  name: file-service-config
+                  key: WEATHER_FILE_BASE_PATH
+            # Dane wrażliwe z Secret
+            - name: MONGODB_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: mongodb-secret
+                  key: MONGODB_USERNAME
+            - name: MONGODB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: mongodb-secret
+                  key: MONGODB_PASSWORD
+          volumeMounts:
+            - name: weather-data
+              mountPath: /app/data
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "50m"
+            limits:
+              memory: "512Mi"
+              cpu: "250m"
+          livenessProbe:
+            httpGet:
+              path: /file-service/actuator/health
+              port: 8082
+            initialDelaySeconds: 90
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /file-service/actuator/health
+              port: 8082
+            initialDelaySeconds: 60
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 3
+          startupProbe:
+            httpGet:
+              path: /file-service/actuator/health
+              port: 8082
+            initialDelaySeconds: 60
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 15
+      volumes:
+        - name: weather-data
+          persistentVolumeClaim:
+            claimName: weather-data-pvc

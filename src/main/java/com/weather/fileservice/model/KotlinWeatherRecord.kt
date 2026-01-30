@@ -9,7 +9,7 @@ import java.time.LocalDateTime
 data class KoltinWeatherRecord(
 
     @Id
-    var id: Long? = null,
+    var id: String? = null,
     var city: String,
     val temperature: Double,
     val date: LocalDate,

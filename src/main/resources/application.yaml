@@ -14,6 +14,8 @@ spring:
 
 server:
   port: 8082
+  servlet:
+    context-path: /file-service
 
 # Weather file configuration
 weather:
@@ -28,4 +30,6 @@ springdoc:
   swagger-ui:
     path: /swagger-ui.html
     enabled: true
-    url: /api-docs
+  servers:
+    - url: ${SWAGGER_SERVER_URL:/file-service}
+      description: File Service API
